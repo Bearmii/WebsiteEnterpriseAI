@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogicStack Advisory — Architecting the Intelligent Distributor</title>
+  <meta name="description" content="LogicStack Advisory helps distribution companies design and deploy the AI, software, marketing, and IT systems that drive higher fill rates, faster order cycles, and margin growth." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ══ TOKENS ════════════════════════════════════════════ */
+    :root {
+      --green:       #3DFF72;
+      --green-2:     #28D957;
+      --green-dim:   rgba(61, 255, 114, 0.10);
+      --green-glow:  rgba(61, 255, 114, 0.22);
+      --bg:          #070A08;
+      --bg-2:        #0B0F0C;
+      --surface:     #0F1510;
+      --surface-2:   #141D15;
+      --border:      #1A261B;
+      --border-2:    #233223;
+      --muted:       #4E6E55;
+      --text:        #E8F2EA;
+      --text-dim:    rgba(232, 242, 234, 0.55);
+      --text-dimmer: rgba(232, 242, 234, 0.28);
+      --mono:        'Space Mono', monospace;
+    }
+
+    /* ══ RESET ═════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 2px; }
+
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025; pointer-events: none; z-index: 9999;
+    }
+
+    /* ══ GRID BACKGROUND ═══════════════════════════════════ */
+    .grid-bg {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(61,255,114,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(61,255,114,0.04) 1px, transparent 1px);
+      background-size: 52px 52px;
+      pointer-events: none;
+    }
+    .grid-bg::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 30% 50%, transparent 10%, var(--bg) 100%);
+    }
+
+    /* ══ BUTTONS ═══════════════════════════════════════════ */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+      border-radius: 4px; border: none; cursor: pointer;
+      transition: background 0.2s, transform 0.15s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .btn:active { transform: translateY(0) !important; }
+
+    .btn-green {
+      background: var(--green); color: #000;
+      font-size: 12px; padding: 9px 22px;
+    }
+    .btn-green:hover {
+      background: #60FF8D; transform: translateY(-1px);
+      box-shadow: 0 8px 28px rgba(61,255,114,0.35);
+    }
+    .btn-ghost {
+      background: transparent; color: var(--text-dim);
+      font-size: 12px; padding: 9px 20px;
+      border: 1px solid var(--border-2);
+    }
+    .btn-ghost:hover { border-color: rgba(61,255,114,0.35); color: var(--text); }
+    .btn-hero {
+      background: var(--green); color: #000;
+      font-size: 13px; padding: 14px 34px;
+    }
+    .btn-hero:hover {
+      background: #60FF8D; transform: translateY(-2px);
+      box-shadow: 0 14px 44px rgba(61,255,114,0.42);
+    }
+    .btn-hero-ghost {
+      background: transparent; color: var(--text-dim);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px; font-weight: 500; letter-spacing: 0.03em;
+      padding: 14px 24px; border: 1px solid var(--border-2);
+      border-radius: 4px; cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-hero-ghost:hover { border-color: rgba(61,255,114,0.35); color: var(--text); }
+    .btn-cta {
+      background: var(--green); color: #000;
+      font-size: 13px; padding: 16px 38px;
+    }
+    .btn-cta:hover {
+      background: #60FF8D; transform: translateY(-2px);
+      box-shadow: 0 14px 50px rgba(61,255,114,0.44);
+    }
+    .btn-cta-ghost {
+      background: transparent; color: var(--text-dim);
+      font-size: 13px; padding: 16px 30px;
+      border: 1px solid var(--border-2);
+    }
+    .btn-cta-ghost:hover { border-color: rgba(61,255,114,0.35); color: var(--text); }
+
+    /* ══ NAV ═══════════════════════════════════════════════ */
+    #nav {
+      position: fixed; inset: 0 0 auto; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 60px; height: 70px;
+      background: rgba(7,10,8,0.70);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s;
+    }
+    #nav.solid { background: rgba(7,10,8,0.96); }
+    .nav-logo img { height: 36px; width: auto; }
+    .nav-links {
+      display: flex; list-style: none; gap: 36px;
+      position: absolute; left: 50%; transform: translateX(-50%);
+    }
+    .nav-links a {
+      font-size: 13px; font-weight: 500;
+      color: var(--text-dim); letter-spacing: 0.02em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; gap: 10px; }
+
+    /* ══ HERO ══════════════════════════════════════════════ */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center;
+      overflow: hidden;
+    }
+    .hero-glow-1 {
+      position: absolute; top: -100px; right: -200px;
+      width: 900px; height: 900px;
+      background: radial-gradient(circle, rgba(61,255,114,0.065) 0%, transparent 58%);
+      pointer-events: none;
+    }
+    .hero-glow-2 {
+      position: absolute; bottom: -80px; left: -80px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(61,255,114,0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 52fr 48fr;
+      gap: 40px; align-items: center;
+      width: 100%; max-width: 1220px; margin: 0 auto;
+      padding: 100px 60px 80px;
+    }
+    .hero-label {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 5px 14px 5px 10px;
+      border: 1px solid rgba(61,255,114,0.28); border-radius: 100px;
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--green); margin-bottom: 32px;
+    }
+    .label-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+      animation: pulse-dot 2.4s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(61,255,114,0.5); }
+      50%       { opacity: 0.6; box-shadow: 0 0 0 6px rgba(61,255,114,0); }
+    }
+    .hero-h1 {
+      font-size: clamp(44px, 5.5vw, 72px);
+      font-weight: 700; line-height: 1.04; letter-spacing: -0.03em;
+      color: var(--text); margin-bottom: 26px;
+    }
+    .hero-h1 .green { color: var(--green); }
+    .hero-h1 .dim   { color: rgba(232,242,234,0.35); font-weight: 300; }
+    .hero-p {
+      font-size: 16px; font-weight: 400; line-height: 1.78;
+      color: var(--text-dim); max-width: 440px; margin-bottom: 44px;
+    }
+    .hero-btns { display: flex; gap: 14px; align-items: center; }
+
+    /* ══ DISTRIBUTION NETWORK VISUAL ══════════════════════ */
+    .hero-visual {
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .dist-network {
+      position: relative;
+      width: 480px; height: 420px;
+      flex-shrink: 0;
+      animation: float-net 6s ease-in-out infinite;
+    }
+    @keyframes float-net {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    /* SVG lines + animated flow dots */
+    .dn-svg {
+      position: absolute; inset: 0;
+      width: 480px; height: 420px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    /* Supplier & destination nodes */
+    .dn-node {
+      position: absolute; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+    }
+    .dn-circle {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--surface-2); border: 1px solid var(--border-2);
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.35s, box-shadow 0.35s;
+    }
+    .dn-circle svg { width: 20px; height: 20px; }
+    .dn-node:hover .dn-circle {
+      border-color: rgba(61,255,114,0.35);
+      box-shadow: 0 0 18px rgba(61,255,114,0.1);
+    }
+    .dn-label {
+      font-family: var(--mono); font-size: 9px; letter-spacing: 0.10em;
+      text-transform: uppercase; color: var(--muted); text-align: center;
+      white-space: nowrap; line-height: 1.4;
+    }
+
+    /* DC Hub */
+    .dn-hub {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .dn-hub-ring {
+      position: absolute;
+      width: 92px; height: 92px; border-radius: 50%;
+      border: 1px solid rgba(61,255,114,0.12);
+      animation: hub-ring 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes hub-ring {
+      0%, 100% { transform: scale(1);   opacity: 0.8; }
+      50%       { transform: scale(1.12); opacity: 0.3; }
+    }
+    .dn-hub-circle {
+      width: 70px; height: 70px; border-radius: 50%;
+      background: var(--surface-2);
+      border: 1.5px solid rgba(61,255,114,0.40);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 36px rgba(61,255,114,0.14), inset 0 0 20px rgba(61,255,114,0.04);
+    }
+    .dn-hub-circle svg { width: 28px; height: 28px; }
+    .dn-hub-label {
+      font-size: 11px; font-weight: 700; letter-spacing: -0.01em;
+      color: var(--text); text-align: center; line-height: 1.3;
+    }
+    .dn-hub-status {
+      display: flex; align-items: center; gap: 5px;
+      font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--green);
+    }
+    .hub-dot {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--green);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    /* Floating metric badges */
+    .dn-metric {
+      position: absolute; z-index: 4;
+      padding: 7px 11px;
+      background: var(--surface-2); border: 1px solid var(--border-2);
+      border-radius: 7px; pointer-events: none;
+    }
+    .dn-metric .mv {
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      color: var(--green); display: block; line-height: 1.2;
+    }
+    .dn-metric .ml {
+      font-family: var(--mono); font-size: 8px; letter-spacing: 0.10em;
+      text-transform: uppercase; color: var(--muted); display: block;
+    }
+
+    /* ══ TICKER ════════════════════════════════════════════ */
+    .ticker {
+      overflow: hidden; padding: 15px 0;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      background: rgba(61,255,114,0.012);
+    }
+    .ticker-track {
+      display: flex; animation: scroll-ticker 32s linear infinite;
+      white-space: nowrap;
+    }
+    .ticker-item {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 0 26px; flex-shrink: 0;
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
+    }
+    .ticker-dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--green); opacity: 0.55; flex-shrink: 0;
+    }
+    @keyframes scroll-ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ══ SECTION HELPERS ═══════════════════════════════════ */
+    .eyebrow {
+      font-family: var(--mono); font-size: 10px; font-weight: 400;
+      letter-spacing: 0.22em; text-transform: uppercase; color: var(--green);
+      display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+    }
+    .eyebrow::before {
+      content: ''; display: inline-block;
+      width: 18px; height: 1px; background: var(--green);
+    }
+    .section-h2 {
+      font-size: clamp(30px, 3.5vw, 50px);
+      font-weight: 700; line-height: 1.1; letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    .section-h2 .green { color: var(--green); }
+
+    /* ══ SERVICES ══════════════════════════════════════════ */
+    #services {
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .services-inner {
+      max-width: 1220px; margin: 0 auto; padding: 100px 60px;
+    }
+    .services-head {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 48px; align-items: end; margin-bottom: 60px;
+    }
+    .services-lead {
+      font-size: 15px; line-height: 1.78; color: var(--text-dim);
+    }
+    .services-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .service-card {
+      padding: 48px 44px; background: var(--bg-2);
+      position: relative; overflow: hidden;
+      transition: background 0.3s;
+    }
+    .service-card:hover { background: var(--surface); }
+    .service-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .service-card:hover::before { opacity: 1; }
+    .svc-num {
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      letter-spacing: 0.12em; margin-bottom: 22px;
+    }
+    .svc-icon {
+      width: 52px; height: 52px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border-2);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .service-card:hover .svc-icon {
+      border-color: rgba(61,255,114,0.30);
+      background: rgba(61,255,114,0.065);
+    }
+    .svc-icon svg { width: 24px; height: 24px; }
+    .svc-title {
+      font-size: 20px; font-weight: 700; letter-spacing: -0.025em;
+      color: var(--text); margin-bottom: 14px;
+    }
+    .svc-desc { font-size: 14px; line-height: 1.78; color: var(--text-dim); }
+    .svc-arrow {
+      position: absolute; bottom: 32px; right: 32px;
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid var(--border-2);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: scale(0.75);
+      transition: opacity 0.3s, transform 0.3s cubic-bezier(0.34,1.56,0.64,1), border-color 0.3s;
+    }
+    .service-card:hover .svc-arrow { opacity: 1; transform: scale(1); border-color: var(--green); }
+    .svc-arrow svg { width: 13px; height: 13px; }
+
+    /* ══ WHY ═══════════════════════════════════════════════ */
+    #why { position: relative; overflow: hidden; }
+    .why-inner {
+      position: relative; z-index: 1;
+      max-width: 1220px; margin: 0 auto; padding: 100px 60px;
+    }
+    .why-head { max-width: 560px; margin-bottom: 68px; }
+    .why-lead {
+      font-size: 15px; line-height: 1.78; color: var(--text-dim);
+      margin-top: 20px; max-width: 480px;
+    }
+    .why-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+    }
+    .why-card {
+      padding: 36px 30px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: border-color 0.3s, transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .why-card:hover { border-color: rgba(61,255,114,0.22); transform: translateY(-5px); }
+    .why-icon { margin-bottom: 20px; color: var(--green); }
+    .why-icon svg { width: 38px; height: 38px; }
+    .why-title {
+      font-size: 15px; font-weight: 700; letter-spacing: -0.02em;
+      color: var(--text); margin-bottom: 10px;
+    }
+    .why-desc { font-size: 13px; line-height: 1.72; color: var(--text-dim); }
+
+    /* ══ APPROACH ══════════════════════════════════════════ */
+    #approach {
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .approach-inner {
+      max-width: 1220px; margin: 0 auto; padding: 100px 60px;
+    }
+    .approach-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: start; margin-top: 60px;
+    }
+    .approach-step {
+      display: flex; gap: 24px; padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .approach-step:first-child { padding-top: 0; }
+    .approach-step:last-child  { border-bottom: none; }
+    .step-num {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+      color: var(--green); min-width: 28px; padding-top: 3px;
+    }
+    .step-content h3 {
+      font-size: 16px; font-weight: 700; letter-spacing: -0.02em;
+      color: var(--text); margin-bottom: 9px;
+    }
+    .step-content p { font-size: 13px; line-height: 1.74; color: var(--text-dim); }
+
+    /* Metrics panel */
+    .metrics-panel {
+      background: var(--surface); border: 1px solid var(--border-2);
+      border-radius: 14px; overflow: hidden;
+    }
+    .panel-head {
+      padding: 18px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .pd-r { background: #FF5F57; }
+    .pd-y { background: #FFBD2E; }
+    .pd-g { background: var(--green); }
+    .panel-title {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--muted); margin-left: 8px;
+    }
+    .panel-body { padding: 28px 24px; display: flex; flex-direction: column; gap: 22px; }
+    .metric-row { display: flex; flex-direction: column; gap: 8px; }
+    .metric-head { display: flex; justify-content: space-between; align-items: center; }
+    .metric-name { font-size: 12px; font-weight: 500; color: var(--text-dim); }
+    .metric-val  { font-family: var(--mono); font-size: 12px; color: var(--green); }
+    .metric-bar  { height: 3px; background: var(--border-2); border-radius: 2px; overflow: hidden; }
+    .metric-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green-2), var(--green));
+      border-radius: 2px;
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 1.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .metric-fill.animated { transform: scaleX(1); }
+    .panel-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; background: var(--border);
+    }
+    .panel-stat { padding: 18px 14px; background: var(--surface); text-align: center; }
+    .pstat-num {
+      font-size: 24px; font-weight: 700; letter-spacing: -0.03em;
+      color: var(--text); margin-bottom: 4px;
+    }
+    .pstat-num .g { color: var(--green); }
+    .pstat-label {
+      font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted);
+    }
+
+    /* ══ CTA ═══════════════════════════════════════════════ */
+    #cta { position: relative; overflow: hidden; text-align: center; padding: 130px 60px; }
+    .cta-glow {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 800px; height: 450px;
+      background: radial-gradient(ellipse, rgba(61,255,114,0.065) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .cta-inner { position: relative; z-index: 1; max-width: 580px; margin: 0 auto; }
+    .cta-h2 {
+      font-size: clamp(34px, 4.5vw, 58px);
+      font-weight: 700; line-height: 1.1; letter-spacing: -0.03em;
+      color: var(--text); margin-bottom: 22px;
+    }
+    .cta-h2 .green { color: var(--green); }
+    .cta-p { font-size: 15px; line-height: 1.78; color: var(--text-dim); margin-bottom: 44px; }
+    .cta-btns { display: flex; gap: 14px; justify-content: center; }
+
+    /* ══ FOOTER ════════════════════════════════════════════ */
+    footer { border-top: 1px solid var(--border); padding: 64px 60px 40px; }
+    .footer-inner { max-width: 1220px; margin: 0 auto; }
+    .footer-top {
+      display: grid; grid-template-columns: 260px 1fr;
+      gap: 80px; margin-bottom: 56px;
+    }
+    .footer-logo { height: 34px; width: auto; margin-bottom: 16px; }
+    .footer-tagline { font-size: 13px; line-height: 1.7; color: var(--text-dimmer); max-width: 200px; }
+    .footer-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+    .footer-col h4 {
+      font-family: var(--mono); font-size: 9px; font-weight: 400;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 18px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+    .footer-col ul li a { font-size: 13px; color: var(--text-dimmer); transition: color 0.2s; }
+    .footer-col ul li a:hover { color: var(--green); }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 26px; border-top: 1px solid var(--border);
+    }
+    .footer-copy {
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.06em; color: var(--text-dimmer);
+    }
+    .footer-socials { display: flex; gap: 8px; }
+    .soc {
+      width: 34px; height: 34px; border-radius: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 12px; font-family: var(--mono);
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .soc:hover { border-color: rgba(61,255,114,0.30); color: var(--green); background: rgba(61,255,114,0.06); }
+
+    /* ══ SCROLL REVEAL ═════════════════════════════════════ */
+    .reveal {
+      opacity: 0; transform: translateY(22px);
+      transition: opacity 0.72s cubic-bezier(0.16,1,0.3,1),
+                  transform 0.72s cubic-bezier(0.16,1,0.3,1);
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .d1 { transition-delay: 0.08s; }
+    .d2 { transition-delay: 0.16s; }
+    .d3 { transition-delay: 0.24s; }
+    .d4 { transition-delay: 0.32s; }
+
+    /* ══ RESPONSIVE ════════════════════════════════════════ */
+    @media (max-width: 1100px) {
+      #nav { padding: 0 28px; }
+      .nav-links { display: none; }
+      .nav-actions .btn-ghost { display: none; }
+      .hero-inner { grid-template-columns: 1fr; padding: 90px 28px 60px; }
+      .hero-visual { display: none; }
+      .services-inner { padding: 72px 28px; }
+      .services-head { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: 1fr; }
+      .why-inner { padding: 72px 28px; }
+      .why-grid { grid-template-columns: 1fr 1fr; }
+      .approach-inner { padding: 72px 28px; }
+      .approach-grid { grid-template-columns: 1fr; }
+      footer { padding: 48px 28px 32px; }
+      .footer-top { grid-template-columns: 1fr; gap: 36px; }
+      .footer-nav { grid-template-columns: repeat(2, 1fr); }
+      #cta { padding: 80px 28px; }
+    }
+    @media (max-width: 640px) {
+      .hero-h1 { font-size: 40px; }
+      .hero-btns { flex-direction: column; align-items: flex-start; }
+      .why-grid { grid-template-columns: 1fr; }
+      .cta-btns { flex-direction: column; align-items: center; }
+      .footer-nav { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ NAV ════════════════════════════════════════════════ -->
+<nav id="nav">
+  <a class="nav-logo" href="#">
+    <img src="Brand_Assets/Logicstack.png" alt="LogicStack Advisory" />
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#why">About</a></li>
+    <li><a href="#approach">Approach</a></li>
+    <li><a href="#cta">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="#cta" class="btn btn-ghost">Contact</a>
+    <a href="#cta" class="btn btn-green">Get Started</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ═══════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="grid-bg"></div>
+  <div class="hero-glow-1"></div>
+  <div class="hero-glow-2"></div>
+
+  <div class="hero-inner">
+    <!-- Content -->
+    <div class="hero-content">
+      <div class="hero-label">
+        <span class="label-dot"></span>
+        Distribution Industry Advisory
+      </div>
+
+      <h1 class="hero-h1">
+        Architecting the<br>
+        <span class="green">Intelligent</span><br>
+        <span class="dim">Distributor.</span>
+      </h1>
+
+      <p class="hero-p">
+        We help distribution companies design and deploy the technology foundations that drive higher fill rates, faster order cycles, and sustainable margin growth.
+      </p>
+
+      <div class="hero-btns">
+        <a href="#services" class="btn-hero btn">Explore Services</a>
+        <a href="#cta" class="btn-hero-ghost">Schedule a Call →</a>
+      </div>
+    </div>
+
+    <!-- Distribution Network Visual -->
+    <div class="hero-visual">
+      <div class="dist-network">
+
+        <!-- SVG: connection lines + animated flow dots -->
+        <svg class="dn-svg" viewBox="0 0 480 420" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="glow-filter">
+              <feGaussianBlur stdDeviation="2" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Inbound paths: Suppliers → DC Hub -->
+          <path id="sp1" d="M 54,43  C 130,43  168,200 204,210" fill="none" stroke="rgba(61,255,114,0.18)" stroke-width="1.2" stroke-dasharray="5 4"/>
+          <path id="sp2" d="M 54,203 C 130,207 174,210 204,210" fill="none" stroke="rgba(61,255,114,0.26)" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <path id="sp3" d="M 54,358 C 130,358 172,228 204,210" fill="none" stroke="rgba(61,255,114,0.18)" stroke-width="1.2" stroke-dasharray="5 4"/>
+
+          <!-- Outbound paths: DC Hub → Customers -->
+          <path id="dp1" d="M 276,210 C 314,176 390,54  426,43"  fill="none" stroke="rgba(61,255,114,0.22)" stroke-width="1.2"/>
+          <path id="dp2" d="M 276,210 C 322,202 395,154 426,148" fill="none" stroke="rgba(61,255,114,0.30)" stroke-width="1.5"/>
+          <path id="dp3" d="M 276,210 C 316,215 390,258 426,266" fill="none" stroke="rgba(61,255,114,0.30)" stroke-width="1.5"/>
+          <path id="dp4" d="M 276,210 C 312,248 390,360 426,366" fill="none" stroke="rgba(61,255,114,0.22)" stroke-width="1.2"/>
+
+          <!-- Animated dots: inbound (suppliers to hub) -->
+          <circle r="3" fill="#3DFF72" opacity="0.85" filter="url(#glow-filter)">
+            <animateMotion dur="2.8s" repeatCount="indefinite" begin="0s"><mpath href="#sp1"/></animateMotion>
+          </circle>
+          <circle r="3" fill="#3DFF72" opacity="0.85" filter="url(#glow-filter)">
+            <animateMotion dur="2.2s" repeatCount="indefinite" begin="0.7s"><mpath href="#sp2"/></animateMotion>
+          </circle>
+          <circle r="3" fill="#3DFF72" opacity="0.85" filter="url(#glow-filter)">
+            <animateMotion dur="2.8s" repeatCount="indefinite" begin="1.4s"><mpath href="#sp3"/></animateMotion>
+          </circle>
+
+          <!-- Animated dots: outbound (hub to customers) -->
+          <circle r="3" fill="#3DFF72" opacity="0.85" filter="url(#glow-filter)">
+            <animateMotion dur="2.4s" repeatCount="indefinite" begin="0.3s"><mpath href="#dp1"/></animateMotion>
+          </circle>
+          <circle r="3" fill="#3DFF72" opacity="0.85" filter="url(#glow-filter)">
+            <animateMotion dur="2.0s" repeatCount="indefinite" begin="0s"><mpath href="#dp2"/></animateMotion>
+          </circle>
+          <circle r="3" fill="#3DFF72" opacity="0.85" filter="url(#glow-filter)">
+            <animateMotion dur="2.1s" repeatCount="indefinite" begin="0.9s"><mpath href="#dp3"/></animateMotion>
+          </circle>
+          <circle r="3" fill="#3DFF72" opacity="0.85" filter="url(#glow-filter)">
+            <animateMotion dur="2.4s" repeatCount="indefinite" begin="1.6s"><mpath href="#dp4"/></animateMotion>
+          </circle>
+        </svg>
+
+        <!-- Supplier nodes (left) -->
+        <div class="dn-node" style="top:5%; left:2%">
+          <div class="dn-circle">
+            <svg viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="8" width="14" height="9" rx="1"/><path d="M7 8V6a3 3 0 016 0v2"/><path d="M10 12v2"/>
+            </svg>
+          </div>
+          <span class="dn-label">Manufacturer</span>
+        </div>
+
+        <div class="dn-node" style="top:43%; left:2%">
+          <div class="dn-circle">
+            <svg viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 10h16M2 10l4-4M2 10l4 4M18 10l-4-4M18 10l-4 4"/>
+            </svg>
+          </div>
+          <span class="dn-label">Vendor</span>
+        </div>
+
+        <div class="dn-node" style="top:80%; left:2%">
+          <div class="dn-circle">
+            <svg viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 8H3l2-4h10l2 4zM3 8v7a1 1 0 001 1h12a1 1 0 001-1V8"/><path d="M8 12h4"/>
+            </svg>
+          </div>
+          <span class="dn-label">Importer</span>
+        </div>
+
+        <!-- DC Hub (center) -->
+        <div class="dn-hub">
+          <div class="dn-hub-ring"></div>
+          <div class="dn-hub-circle">
+            <svg viewBox="0 0 28 28" fill="none" stroke="var(--green)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="10" width="24" height="14" rx="1"/>
+              <path d="M6 10V7a1 1 0 011-1h14a1 1 0 011 1v3"/>
+              <path d="M10 24v-5h8v5M14 10v4"/>
+            </svg>
+          </div>
+          <span class="dn-hub-label">Distribution<br>Center</span>
+          <span class="dn-hub-status"><span class="hub-dot"></span>Live</span>
+        </div>
+
+        <!-- Destination nodes (right) -->
+        <div class="dn-node" style="top:5%; right:2%">
+          <div class="dn-circle">
+            <svg viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3h14l-1.5 8H4.5L3 3z"/><circle cx="7.5" cy="16.5" r="1.5"/><circle cx="13.5" cy="16.5" r="1.5"/>
+            </svg>
+          </div>
+          <span class="dn-label">Retail Chains</span>
+        </div>
+
+        <div class="dn-node" style="top:30%; right:2%">
+          <div class="dn-circle">
+            <svg viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="16" height="12" rx="1"/>
+              <path d="M2 9h16M6 5V3M14 5V3"/>
+            </svg>
+          </div>
+          <span class="dn-label">B2B Buyers</span>
+        </div>
+
+        <div class="dn-node" style="top:58%; right:2%">
+          <div class="dn-circle">
+            <svg viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="16" height="12" rx="1"/>
+              <path d="M6 15v2M14 15v2M2 9h16"/>
+            </svg>
+          </div>
+          <span class="dn-label">E-Commerce</span>
+        </div>
+
+        <div class="dn-node" style="top:82%; right:2%">
+          <div class="dn-circle">
+            <svg viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="8" width="12" height="9" rx="1"/>
+              <path d="M13 11h3l3 3v4h-6v-7z"/>
+              <circle cx="4.5" cy="17" r="1.5"/><circle cx="15.5" cy="17" r="1.5"/>
+            </svg>
+          </div>
+          <span class="dn-label">Regional DCs</span>
+        </div>
+
+        <!-- Floating metric badges -->
+        <div class="dn-metric" style="top:38%; left:24%">
+          <span class="mv">4.2K</span>
+          <span class="ml">orders / day</span>
+        </div>
+        <div class="dn-metric" style="top:18%; right:24%">
+          <span class="mv">98.4%</span>
+          <span class="ml">fill rate</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TICKER ══════════════════════════════════════════════ -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">Demand Forecasting <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Inventory Optimization <span class="ticker-dot"></span></span>
+    <span class="ticker-item">EDI Integration <span class="ticker-dot"></span></span>
+    <span class="ticker-item">WMS Implementation <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Order Fulfillment <span class="ticker-dot"></span></span>
+    <span class="ticker-item">ERP Advisory <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Supply Chain Intelligence <span class="ticker-dot"></span></span>
+    <span class="ticker-item">B2B Growth Strategy <span class="ticker-dot"></span></span>
+    <!-- duplicate for seamless loop -->
+    <span class="ticker-item">Demand Forecasting <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Inventory Optimization <span class="ticker-dot"></span></span>
+    <span class="ticker-item">EDI Integration <span class="ticker-dot"></span></span>
+    <span class="ticker-item">WMS Implementation <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Order Fulfillment <span class="ticker-dot"></span></span>
+    <span class="ticker-item">ERP Advisory <span class="ticker-dot"></span></span>
+    <span class="ticker-item">Supply Chain Intelligence <span class="ticker-dot"></span></span>
+    <span class="ticker-item">B2B Growth Strategy <span class="ticker-dot"></span></span>
+  </div>
+</div>
+
+<!-- ══ SERVICES ════════════════════════════════════════════ -->
+<section id="services">
+  <div class="services-inner">
+    <div class="services-head reveal">
+      <div>
+        <div class="eyebrow">Distribution Services</div>
+        <h2 class="section-h2">Every layer of your<br><span class="green">distribution stack.</span></h2>
+      </div>
+      <p class="services-lead">
+        Modern distribution runs on four interconnected systems. We design, deploy, and operate all of them — so your operation moves faster, wastes less, and scales without friction.
+      </p>
+    </div>
+
+    <div class="services-grid">
+
+      <!-- AI Implementation -->
+      <div class="service-card reveal d1">
+        <div class="svc-num">01</div>
+        <div class="svc-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h3 class="svc-title">AI Implementation</h3>
+        <p class="svc-desc">
+          Deploy AI-powered demand forecasting, automated reorder systems, and intelligent inventory management across your distribution operation. We build models trained on your SKU data, seasonality patterns, and channel mix — so you stop carrying too much of the wrong product and running short on the right one.
+        </p>
+        <div class="svc-arrow">
+          <svg viewBox="0 0 13 13" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 11L11 2M11 2H5M11 2v6"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Software Advisory -->
+      <div class="service-card reveal d2">
+        <div class="svc-num">02</div>
+        <div class="svc-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+            <path d="M3 17.5h7M6.5 14v7"/>
+          </svg>
+        </div>
+        <h3 class="svc-title">Software Advisory</h3>
+        <p class="svc-desc">
+          ERP, WMS, and TMS selection and implementation purpose-built for distributors. We evaluate platforms — NetSuite, Odoo, SAP, Fishbowl, and custom builds — against your specific operational structure, channel mix, and growth trajectory, then guide you through implementation, migration, and optimization.
+        </p>
+        <div class="svc-arrow">
+          <svg viewBox="0 0 13 13" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 11L11 2M11 2H5M11 2v6"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Digital Marketing -->
+      <div class="service-card reveal d3">
+        <div class="svc-num">03</div>
+        <div class="svc-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <h3 class="svc-title">Digital Marketing</h3>
+        <p class="svc-desc">
+          B2B digital strategies built for distribution companies — not generic marketing playbooks. We build dealer portals, optimize product catalogs for search, run outbound programs targeting your ideal buyer profile, and develop the digital presence your customers expect when evaluating suppliers in a competitive market.
+        </p>
+        <div class="svc-arrow">
+          <svg viewBox="0 0 13 13" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 11L11 2M11 2H5M11 2v6"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- IT Orchestration -->
+      <div class="service-card reveal d4">
+        <div class="svc-num">04</div>
+        <div class="svc-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+          </svg>
+        </div>
+        <h3 class="svc-title">IT Orchestration</h3>
+        <p class="svc-desc">
+          EDI compliance, warehouse system integration, carrier API management, and the infrastructure that keeps your distribution data flowing cleanly across every platform and trading partner. We connect your entire stack — so orders, inventory, and fulfillment data are always in sync, everywhere they need to be.
+        </p>
+        <div class="svc-arrow">
+          <svg viewBox="0 0 13 13" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 11L11 2M11 2H5M11 2v6"/>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ WHY LOGICSTACK ══════════════════════════════════════ -->
+<section id="why">
+  <div class="grid-bg" style="opacity: 0.4;"></div>
+  <div class="why-inner">
+    <div class="why-head reveal">
+      <div class="eyebrow">Why LogicStack</div>
+      <h2 class="section-h2">Built for<br><span class="green">distributors.</span></h2>
+      <p class="why-lead">
+        Distribution technology is different. We've worked deep inside wholesale, specialty, and industrial distribution operations — and we build systems that reflect that complexity.
+      </p>
+    </div>
+
+    <div class="why-grid">
+      <div class="why-card reveal d1">
+        <div class="why-icon">
+          <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="12" width="30" height="18" rx="1"/>
+            <path d="M4 18h30M12 12V9a7 7 0 0114 0v3"/>
+            <path d="M15 24h8"/>
+          </svg>
+        </div>
+        <h3 class="why-title">Distribution-Native Expertise</h3>
+        <p class="why-desc">We know the difference between a 3PL and a 4PL. We understand pick/pack/ship operations, EDI compliance, and the complexity of managing hundreds of SKUs across multiple channels. Generic tech consultants don't build systems like this.</p>
+      </div>
+
+      <div class="why-card reveal d2">
+        <div class="why-icon">
+          <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 19h4l4-7 4 14 4-10 4 7h6"/>
+          </svg>
+        </div>
+        <h3 class="why-title">Full Stack Alignment</h3>
+        <p class="why-desc">Your AI forecasting only delivers if the ERP is clean, the WMS is integrated, and the marketing engine is pulling in the right demand signal. We see — and design — all four layers working together.</p>
+      </div>
+
+      <div class="why-card reveal d3">
+        <div class="why-icon">
+          <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="19" cy="19" r="15"/>
+            <path d="M19 11v9l5 3"/>
+          </svg>
+        </div>
+        <h3 class="why-title">Operational Commitment</h3>
+        <p class="why-desc">We stay engaged through go-live and beyond — training your team, tuning your systems, and optimizing against your actual distribution metrics: fill rates, order accuracy, inventory turns, and on-time delivery.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ APPROACH ════════════════════════════════════════════ -->
+<section id="approach">
+  <div class="approach-inner">
+    <div class="reveal">
+      <div class="eyebrow">Our Approach</div>
+      <h2 class="section-h2">From operations audit<br><span class="green">to running system.</span></h2>
+    </div>
+
+    <div class="approach-grid">
+      <div>
+        <div class="approach-step reveal d1">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <h3>Map Your Distribution Operation</h3>
+            <p>We audit your current systems, SKU catalog, channel structure, inventory flows, and technology stack — identifying where manual work, data gaps, and system mismatches are costing you margin.</p>
+          </div>
+        </div>
+        <div class="approach-step reveal d2">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <h3>Design the Distribution Stack</h3>
+            <p>We produce a clear, opinionated architecture: ERP and WMS selection, AI integration points, EDI partner requirements, and marketing infrastructure — scoped to your operation, not a template.</p>
+          </div>
+        </div>
+        <div class="approach-step reveal d3">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <h3>Build, Integrate &amp; Connect</h3>
+            <p>We implement alongside your team — configuring ERP, deploying WMS, wiring EDI connections, integrating carrier APIs, and connecting your marketing platforms to the same underlying data.</p>
+          </div>
+        </div>
+        <div class="approach-step reveal d4">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <h3>Measure Against Real KPIs</h3>
+            <p>Every system we deploy is instrumented for the metrics that matter in distribution: order fill rate, inventory accuracy, pick-and-ship cycle time, and on-time delivery performance.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-panel reveal d2">
+        <div class="panel-head">
+          <span class="panel-dot pd-r"></span>
+          <span class="panel-dot pd-y"></span>
+          <span class="panel-dot pd-g"></span>
+          <span class="panel-title">Distribution KPI Dashboard</span>
+        </div>
+        <div class="panel-body">
+          <div class="metric-row">
+            <div class="metric-head">
+              <span class="metric-name">Order Fill Rate</span>
+              <span class="metric-val">97.8%</span>
+            </div>
+            <div class="metric-bar"><div class="metric-fill" data-width="0.978"></div></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-head">
+              <span class="metric-name">Demand Forecast Accuracy</span>
+              <span class="metric-val">91%</span>
+            </div>
+            <div class="metric-bar"><div class="metric-fill" data-width="0.91"></div></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-head">
+              <span class="metric-name">Order Cycle Time Reduction</span>
+              <span class="metric-val">–68%</span>
+            </div>
+            <div class="metric-bar"><div class="metric-fill" data-width="0.68"></div></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-head">
+              <span class="metric-name">Inventory Accuracy (Post-WMS)</span>
+              <span class="metric-val">99.2%</span>
+            </div>
+            <div class="metric-bar"><div class="metric-fill" data-width="0.992"></div></div>
+          </div>
+        </div>
+        <div class="panel-stats">
+          <div class="panel-stat">
+            <div class="pstat-num">35<span class="g">+</span></div>
+            <div class="pstat-label">Distributors</div>
+          </div>
+          <div class="panel-stat">
+            <div class="pstat-num">3<span class="g">×</span></div>
+            <div class="pstat-label">Avg ROI</div>
+          </div>
+          <div class="panel-stat">
+            <div class="pstat-num">98<span class="g">%</span></div>
+            <div class="pstat-label">On-Time</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ═════════════════════════════════════════════════ -->
+<section id="cta">
+  <div class="cta-glow"></div>
+  <div class="grid-bg" style="opacity: 0.45;"></div>
+  <div class="cta-inner reveal">
+    <div class="eyebrow" style="justify-content: center;">Let's Build</div>
+    <h2 class="cta-h2">
+      Ready to modernize your<br>
+      <span class="green">distribution operation?</span>
+    </h2>
+    <p class="cta-p">
+      Whether you're replacing an aging ERP, deploying AI demand forecasting, or building a B2B digital presence, LogicStack brings the distribution expertise and execution depth to make it real.
+    </p>
+    <div class="cta-btns">
+      <a href="#" class="btn btn-cta">Schedule a Discovery Call</a>
+      <a href="#services" class="btn btn-cta-ghost">View Services</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <img src="Brand_Assets/Logicstack.png" alt="LogicStack Advisory" class="footer-logo" />
+        <p class="footer-tagline">Architecting intelligent distribution systems.</p>
+      </div>
+      <div class="footer-nav">
+        <div class="footer-col">
+          <h4>Services</h4>
+          <ul>
+            <li><a href="#services">AI Implementation</a></li>
+            <li><a href="#services">Software Advisory</a></li>
+            <li><a href="#services">Digital Marketing</a></li>
+            <li><a href="#services">IT Orchestration</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#why">About</a></li>
+            <li><a href="#approach">Approach</a></li>
+            <li><a href="#cta">Contact</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Security</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 LogicStack Advisory. All rights reserved.</span>
+      <div class="footer-socials">
+        <a href="#" class="soc" aria-label="LinkedIn">in</a>
+        <a href="#" class="soc" aria-label="X / Twitter">𝕏</a>
+        <a href="#" class="soc" aria-label="GitHub">◆</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══ SCRIPTS ═════════════════════════════════════════════ -->
+<script>
+  /* Nav scroll */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('solid', window.scrollY > 40);
+  }, { passive: true });
+
+  /* Scroll reveal */
+  const reveals = document.querySelectorAll('.reveal');
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.08 });
+  reveals.forEach(el => revealObs.observe(el));
+  setTimeout(() => {
+    reveals.forEach(el => {
+      if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('in');
+    });
+  }, 60);
+
+  /* Metric bar animation */
+  const fills = document.querySelectorAll('.metric-fill');
+  fills.forEach(el => { el.style.width = (parseFloat(el.dataset.width) * 100) + '%'; });
+  const barObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.metric-fill').forEach(f => f.classList.add('animated'));
+        barObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  const panel = document.querySelector('.metrics-panel');
+  if (panel) barObs.observe(panel);
+</script>
+
+</body>
+</html>
