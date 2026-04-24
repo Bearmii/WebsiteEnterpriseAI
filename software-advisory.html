@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Software Advisory: The Unified Distribution Stack — LogicStack Advisory</title>
+  <meta name="description" content="Eliminate silos across quote-to-cash and order-to-fulfillment with a purpose-built ERP, WMS, CRM, B2B portal, and payments stack." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --green:       #3DFF72;
+      --green-2:     #28D957;
+      --green-dim:   rgba(61, 255, 114, 0.10);
+      --green-glow:  rgba(61, 255, 114, 0.22);
+      --bg:          #070A08;
+      --bg-2:        #0B0F0C;
+      --surface:     #0F1510;
+      --surface-2:   #141D15;
+      --border:      #1A261B;
+      --border-2:    #233223;
+      --muted:       #4E6E55;
+      --text:        #E8F2EA;
+      --text-dim:    rgba(232, 242, 234, 0.55);
+      --text-dimmer: rgba(232, 242, 234, 0.28);
+      --mono:        'Space Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 2px; }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025; pointer-events: none; z-index: 9999;
+    }
+    .grid-bg {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(61,255,114,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(61,255,114,0.04) 1px, transparent 1px);
+      background-size: 52px 52px; pointer-events: none;
+    }
+    .grid-bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 30% 50%, transparent 10%, var(--bg) 100%); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; border-radius: 4px; border: none; cursor: pointer; transition: background 0.2s, transform 0.15s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s, border-color 0.2s, color 0.2s; }
+    .btn:active { transform: translateY(0) !important; }
+    .btn-green { background: var(--green); color: #000; font-size: 12px; padding: 9px 22px; }
+    .btn-green:hover { background: #60FF8D; transform: translateY(-1px); box-shadow: 0 8px 28px rgba(61,255,114,0.35); }
+    .btn-ghost { background: transparent; color: var(--text-dim); font-size: 12px; padding: 9px 20px; border: 1px solid var(--border-2); }
+    .btn-ghost:hover { border-color: rgba(61,255,114,0.35); color: var(--text); }
+    .btn-hero { background: var(--green); color: #000; font-size: 13px; padding: 14px 34px; }
+    .btn-hero:hover { background: #60FF8D; transform: translateY(-2px); box-shadow: 0 14px 44px rgba(61,255,114,0.42); }
+    .btn-hero-ghost { background: transparent; color: var(--text-dim); font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.03em; padding: 14px 24px; border: 1px solid var(--border-2); border-radius: 4px; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+    .btn-hero-ghost:hover { border-color: rgba(61,255,114,0.35); color: var(--text); }
+    .btn-cta { background: var(--green); color: #000; font-size: 13px; padding: 16px 38px; }
+    .btn-cta:hover { background: #60FF8D; transform: translateY(-2px); box-shadow: 0 14px 50px rgba(61,255,114,0.44); }
+    .btn-cta-ghost { background: transparent; color: var(--text-dim); font-size: 13px; padding: 16px 30px; border: 1px solid var(--border-2); }
+    .btn-cta-ghost:hover { border-color: rgba(61,255,114,0.35); color: var(--text); }
+
+    #nav { position: fixed; inset: 0 0 auto; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 60px; height: 70px; background: rgba(7,10,8,0.70); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); transition: background 0.3s; }
+    #nav.solid { background: rgba(7,10,8,0.96); }
+    .nav-logo img { height: 36px; width: auto; }
+    .nav-links { display: flex; list-style: none; gap: 36px; position: absolute; left: 50%; transform: translateX(-50%); }
+    .nav-links a { font-size: 13px; font-weight: 500; color: var(--text-dim); letter-spacing: 0.02em; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; gap: 10px; }
+
+    #hero { position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden; }
+    .hero-glow { position: absolute; top: -100px; right: -200px; width: 900px; height: 900px; background: radial-gradient(circle, rgba(61,255,114,0.065) 0%, transparent 58%); pointer-events: none; }
+    .hero-inner { position: relative; z-index: 2; display: grid; grid-template-columns: 52fr 48fr; gap: 60px; align-items: center; width: 100%; max-width: 1220px; margin: 0 auto; padding: 120px 60px 80px; }
+    .hero-back { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 28px; transition: color 0.2s; }
+    .hero-back:hover { color: var(--green); }
+    .hero-back svg { width: 12px; height: 12px; }
+    .svc-badge { display: inline-flex; align-items: center; gap: 9px; padding: 5px 14px 5px 10px; border: 1px solid rgba(61,255,114,0.28); border-radius: 100px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-bottom: 28px; }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse-dot 2.4s ease-in-out infinite; }
+    @keyframes pulse-dot { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(61,255,114,0.5)} 50%{opacity:0.6;box-shadow:0 0 0 6px rgba(61,255,114,0)} }
+    .hero-h1 { font-size: clamp(38px, 4.8vw, 62px); font-weight: 700; line-height: 1.06; letter-spacing: -0.03em; color: var(--text); margin-bottom: 12px; }
+    .hero-h1 .green { color: var(--green); }
+    .hero-focus { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; padding-left: 2px; }
+    .hero-focus strong { color: var(--text-dim); font-weight: 400; }
+    .hero-p { font-size: 16px; line-height: 1.78; color: var(--text-dim); max-width: 480px; margin-bottom: 44px; }
+    .hero-btns { display: flex; gap: 14px; align-items: center; }
+
+    /* ══ STACK VISUAL ═════════════════════════════════════ */
+    .stack-visual {
+      display: flex; flex-direction: column; gap: 10px;
+      width: 100%; max-width: 420px;
+    }
+    .stack-layer {
+      padding: 16px 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: border-color 0.3s, background 0.3s;
+      animation: float-in 0.6s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .stack-layer:nth-child(1) { animation-delay: 0.1s; }
+    .stack-layer:nth-child(2) { animation-delay: 0.2s; }
+    .stack-layer:nth-child(3) { animation-delay: 0.3s; }
+    .stack-layer:nth-child(4) { animation-delay: 0.4s; }
+    .stack-layer:nth-child(5) { animation-delay: 0.5s; }
+    @keyframes float-in { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    .stack-layer:hover { border-color: rgba(61,255,114,0.30); background: var(--surface); }
+    .stack-left { display: flex; align-items: center; gap: 12px; }
+    .stack-icon { width: 32px; height: 32px; border-radius: 6px; background: rgba(61,255,114,0.08); border: 1px solid rgba(61,255,114,0.18); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .stack-icon svg { width: 15px; height: 15px; }
+    .stack-label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .stack-sub { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+    .stack-badge { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green); padding: 3px 8px; border: 1px solid rgba(61,255,114,0.20); border-radius: 100px; }
+    .stack-connector { width: 1px; height: 8px; background: var(--border-2); margin: 0 auto; }
+
+    .eyebrow { font-family: var(--mono); font-size: 10px; font-weight: 400; letter-spacing: 0.22em; text-transform: uppercase; color: var(--green); display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .eyebrow::before { content: ''; display: inline-block; width: 18px; height: 1px; background: var(--green); }
+    .section-h2 { font-size: clamp(28px, 3.2vw, 46px); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: var(--text); }
+    .section-h2 .green { color: var(--green); }
+
+    #sub-services { background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .sub-services-inner { max-width: 1220px; margin: 0 auto; padding: 100px 60px; }
+    .sub-services-head { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; margin-bottom: 60px; }
+    .sub-services-lead { font-size: 15px; line-height: 1.78; color: var(--text-dim); }
+
+    /* 5-item grid: 3 top + 2 bottom */
+    .sub-grid-5 { display: grid; gap: 24px; }
+    .sub-grid-5-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .sub-grid-5-bot { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+    .sub-card { padding: 36px 32px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; position: relative; overflow: hidden; transition: border-color 0.3s, transform 0.35s cubic-bezier(0.34,1.56,0.64,1), background 0.3s; }
+    .sub-card:hover { border-color: rgba(61,255,114,0.25); transform: translateY(-5px); background: var(--surface); }
+    .sub-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(61,255,114,0.4), transparent); opacity: 0; transition: opacity 0.3s; }
+    .sub-card:hover::before { opacity: 1; }
+    .sub-num { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.12em; margin-bottom: 16px; }
+    .sub-icon { width: 44px; height: 44px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border-2); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; transition: border-color 0.3s, background 0.3s; }
+    .sub-card:hover .sub-icon { border-color: rgba(61,255,114,0.30); background: rgba(61,255,114,0.065); }
+    .sub-icon svg { width: 20px; height: 20px; }
+    .sub-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); margin-bottom: 10px; }
+    .sub-desc { font-size: 13px; line-height: 1.78; color: var(--text-dim); margin-bottom: 18px; }
+    .sub-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sub-tag { font-family: var(--mono); font-size: 9px; letter-spacing: 0.10em; text-transform: uppercase; color: var(--muted); padding: 4px 9px; border: 1px solid var(--border-2); border-radius: 100px; transition: color 0.2s, border-color 0.2s; }
+    .sub-card:hover .sub-tag { color: var(--green); border-color: rgba(61,255,114,0.20); }
+
+    #outcomes { max-width: 1220px; margin: 0 auto; padding: 100px 60px; }
+    .outcomes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-top: 56px; }
+    .outcome-cell { padding: 36px 28px; background: var(--bg-2); transition: background 0.3s; }
+    .outcome-cell:hover { background: var(--surface); }
+    .out-num { font-size: 40px; font-weight: 700; letter-spacing: -0.04em; color: var(--text); line-height: 1; margin-bottom: 6px; }
+    .out-num .g { color: var(--green); }
+    .out-label { font-size: 13px; line-height: 1.6; color: var(--text-dim); margin-bottom: 12px; }
+    .out-context { font-family: var(--mono); font-size: 9px; letter-spacing: 0.10em; text-transform: uppercase; color: var(--muted); }
+
+    #cta { position: relative; overflow: hidden; text-align: center; padding: 130px 60px; }
+    .cta-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 800px; height: 450px; background: radial-gradient(ellipse, rgba(61,255,114,0.065) 0%, transparent 68%); pointer-events: none; }
+    .cta-inner { position: relative; z-index: 1; max-width: 580px; margin: 0 auto; }
+    .cta-h2 { font-size: clamp(32px, 4.2vw, 54px); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: var(--text); margin-bottom: 22px; }
+    .cta-h2 .green { color: var(--green); }
+    .cta-p { font-size: 15px; line-height: 1.78; color: var(--text-dim); margin-bottom: 44px; }
+    .cta-btns { display: flex; gap: 14px; justify-content: center; }
+
+    footer { border-top: 1px solid var(--border); padding: 64px 60px 40px; }
+    .footer-inner { max-width: 1220px; margin: 0 auto; }
+    .footer-top { display: grid; grid-template-columns: 260px 1fr; gap: 80px; margin-bottom: 56px; }
+    .footer-logo { height: 34px; width: auto; margin-bottom: 16px; }
+    .footer-tagline { font-size: 13px; line-height: 1.7; color: var(--text-dimmer); max-width: 200px; }
+    .footer-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+    .footer-col h4 { font-family: var(--mono); font-size: 9px; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+    .footer-col ul li a { font-size: 13px; color: var(--text-dimmer); transition: color 0.2s; }
+    .footer-col ul li a:hover { color: var(--green); }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 26px; border-top: 1px solid var(--border); }
+    .footer-copy { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: var(--text-dimmer); }
+    .footer-socials { display: flex; gap: 8px; }
+    .soc { width: 34px; height: 34px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; font-family: var(--mono); transition: border-color 0.2s, color 0.2s, background 0.2s; }
+    .soc:hover { border-color: rgba(61,255,114,0.30); color: var(--green); background: rgba(61,255,114,0.06); }
+
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.72s cubic-bezier(0.16,1,0.3,1), transform 0.72s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .d1 { transition-delay: 0.08s; } .d2 { transition-delay: 0.16s; } .d3 { transition-delay: 0.24s; } .d4 { transition-delay: 0.32s; } .d5 { transition-delay: 0.40s; }
+
+    @media (max-width: 1100px) {
+      #nav { padding: 0 28px; }
+      .nav-links { display: none; }
+      .nav-actions .btn-ghost { display: none; }
+      .hero-inner { grid-template-columns: 1fr; padding: 100px 28px 60px; }
+      .hero-visual { display: none; }
+      .sub-services-inner { padding: 72px 28px; }
+      .sub-services-head { grid-template-columns: 1fr; }
+      .sub-grid-5-top { grid-template-columns: 1fr; }
+      .sub-grid-5-bot { grid-template-columns: 1fr; }
+      #outcomes { padding: 72px 28px; }
+      .outcomes-grid { grid-template-columns: 1fr 1fr; }
+      footer { padding: 48px 28px 32px; }
+      .footer-top { grid-template-columns: 1fr; gap: 36px; }
+      .footer-nav { grid-template-columns: repeat(2, 1fr); }
+      #cta { padding: 80px 28px; }
+    }
+    @media (max-width: 640px) {
+      .hero-h1 { font-size: 36px; }
+      .hero-btns { flex-direction: column; align-items: flex-start; }
+      .outcomes-grid { grid-template-columns: 1fr; }
+      .cta-btns { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="nav-logo" href="index.html">
+    <img src="Brand_Assets/Logicstack.png" alt="LogicStack Advisory" />
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#services">Services</a></li>
+    <li><a href="index.html#why">About</a></li>
+    <li><a href="index.html#approach">Approach</a></li>
+    <li><a href="index.html#cta">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="index.html#cta" class="btn btn-ghost">Contact</a>
+    <a href="index.html#cta" class="btn btn-green">Get Started</a>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="grid-bg"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-inner">
+    <div class="hero-content">
+      <a href="index.html#services" class="hero-back">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L4 6l4 4"/></svg>
+        All Services
+      </a>
+
+      <div class="svc-badge">
+        <span class="badge-dot"></span>
+        Service 02 — Software Advisory
+      </div>
+
+      <h1 class="hero-h1">The Unified<br><span class="green">Distribution Stack.</span></h1>
+
+      <p class="hero-focus">Focus: <strong>Eliminating silos across quote-to-cash and order-to-fulfillment.</strong></p>
+
+      <p class="hero-p">
+        Disconnected systems are the silent margin killer in distribution. When your ERP, WMS, CRM, and e-commerce portal don't share the same data, your team works harder than it should — and your customers notice. We architect the unified stack that makes your entire operation move as one.
+      </p>
+
+      <div class="hero-btns">
+        <a href="index.html#cta" class="btn-hero btn">Schedule a Discovery Call</a>
+        <a href="#sub-services" class="btn-hero-ghost">See Capabilities →</a>
+      </div>
+    </div>
+
+    <!-- Stack Visual -->
+    <div class="hero-visual" style="display:flex; align-items:center; justify-content:center;">
+      <div class="stack-visual">
+        <div class="stack-layer">
+          <div class="stack-left">
+            <div class="stack-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            </div>
+            <div>
+              <div class="stack-label">ERP & Financials</div>
+              <div class="stack-sub">NetSuite · Acumatica · SAP</div>
+            </div>
+          </div>
+          <span class="stack-badge">Core</span>
+        </div>
+        <div class="stack-connector"></div>
+        <div class="stack-layer">
+          <div class="stack-left">
+            <div class="stack-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <div>
+              <div class="stack-label">Advanced WMS</div>
+              <div class="stack-sub">Manhattan · Deposco · Custom</div>
+            </div>
+          </div>
+          <span class="stack-badge">Ops</span>
+        </div>
+        <div class="stack-connector"></div>
+        <div class="stack-layer">
+          <div class="stack-left">
+            <div class="stack-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
+            <div>
+              <div class="stack-label">CRM & Sales Enablement</div>
+              <div class="stack-sub">HubSpot · Salesforce · Zoho</div>
+            </div>
+          </div>
+          <span class="stack-badge">Sales</span>
+        </div>
+        <div class="stack-connector"></div>
+        <div class="stack-layer">
+          <div class="stack-left">
+            <div class="stack-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+            </div>
+            <div>
+              <div class="stack-label">B2B E-Commerce Portal</div>
+              <div class="stack-sub">Magento · Shopify B2B · Custom</div>
+            </div>
+          </div>
+          <span class="stack-badge">Self-Serve</span>
+        </div>
+        <div class="stack-connector"></div>
+        <div class="stack-layer">
+          <div class="stack-left">
+            <div class="stack-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </div>
+            <div>
+              <div class="stack-label">Integrated Payments</div>
+              <div class="stack-sub">Stripe · Apruve · Billtrust</div>
+            </div>
+          </div>
+          <span class="stack-badge">Cash Flow</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sub-services">
+  <div class="sub-services-inner">
+    <div class="sub-services-head reveal">
+      <div>
+        <div class="eyebrow">Capabilities</div>
+        <h2 class="section-h2">Five systems.<br><span class="green">One coherent stack.</span></h2>
+      </div>
+      <p class="sub-services-lead">
+        We design each layer to share a common data backbone — so inventory updates in the warehouse are instantly visible to sales, e-commerce, and the accounting ledger simultaneously.
+      </p>
+    </div>
+
+    <div class="sub-grid-5">
+      <div class="sub-grid-5-top">
+
+        <div class="sub-card reveal d1">
+          <div class="sub-num">01 / 05</div>
+          <div class="sub-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </div>
+          <h3 class="sub-title">Core ERP & Financials</h3>
+          <p class="sub-desc">Architecting a single source of truth for the general ledger, AP/AR, purchasing, and operational reporting. We evaluate NetSuite, Acumatica, and distribution-specific ERPs against your cost structure, channel complexity, and reporting requirements — then guide full implementation and data migration.</p>
+          <div class="sub-tags">
+            <span class="sub-tag">NetSuite</span>
+            <span class="sub-tag">Acumatica</span>
+            <span class="sub-tag">AP/AR</span>
+            <span class="sub-tag">GL Architecture</span>
+            <span class="sub-tag">Data Migration</span>
+          </div>
+        </div>
+
+        <div class="sub-card reveal d2">
+          <div class="sub-num">02 / 05</div>
+          <div class="sub-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <h3 class="sub-title">Advanced WMS</h3>
+          <p class="sub-desc">Designing systems for dynamic bin allocation, zone-based wave picking, and automated packing workflows that eliminate mis-picks and maximize labor throughput. We configure receiving, put-away, cycle count, and ship-confirm workflows against your warehouse layout and fulfillment SLAs.</p>
+          <div class="sub-tags">
+            <span class="sub-tag">Wave Picking</span>
+            <span class="sub-tag">Bin Allocation</span>
+            <span class="sub-tag">Cycle Count</span>
+            <span class="sub-tag">Pack Automation</span>
+            <span class="sub-tag">Label Print</span>
+          </div>
+        </div>
+
+        <div class="sub-card reveal d3">
+          <div class="sub-num">03 / 05</div>
+          <div class="sub-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <h3 class="sub-title">CRM & Sales Enablement</h3>
+          <p class="sub-desc">Bridging the warehouse and sales team with real-time inventory visibility, automated quote-to-cash pipelines, and rep-facing dashboards that surface account health, open orders, and reorder signals. Sales reps stop guessing about availability and start selling with confidence.</p>
+          <div class="sub-tags">
+            <span class="sub-tag">Quote-to-Cash</span>
+            <span class="sub-tag">Inventory Visibility</span>
+            <span class="sub-tag">Account Health</span>
+            <span class="sub-tag">HubSpot</span>
+            <span class="sub-tag">Salesforce</span>
+          </div>
+        </div>
+
+      </div>
+      <div class="sub-grid-5-bot" style="margin-top:0;">
+
+        <div class="sub-card reveal d4">
+          <div class="sub-num">04 / 05</div>
+          <div class="sub-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+          </div>
+          <h3 class="sub-title">B2B E-Commerce Portals</h3>
+          <p class="sub-desc">Deploying self-serve buying environments where your buyers access negotiated contract pricing, live stock levels, order history, and frictionless reordering — without calling your inside sales team. Reduces order-entry cost while improving the customer experience. Integrates directly with ERP for real-time pricing and inventory sync, and supports multi-location, multi-buyer-tier configurations.</p>
+          <div class="sub-tags">
+            <span class="sub-tag">Contract Pricing</span>
+            <span class="sub-tag">Live Inventory</span>
+            <span class="sub-tag">Buyer Tiers</span>
+            <span class="sub-tag">Self-Serve Reorder</span>
+            <span class="sub-tag">ERP Sync</span>
+          </div>
+        </div>
+
+        <div class="sub-card reveal d5">
+          <div class="sub-num">05 / 05</div>
+          <div class="sub-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          </div>
+          <h3 class="sub-title">Integrated Payments</h3>
+          <p class="sub-desc">Accelerating cash flow through automated invoicing, self-serve payment portals, ACH and card processing, and automated dunning workflows that follow up on aging receivables without requiring manual intervention. Reduces DSO and eliminates the administrative burden of chasing payments across a fragmented customer base.</p>
+          <div class="sub-tags">
+            <span class="sub-tag">Automated Invoicing</span>
+            <span class="sub-tag">ACH & Card</span>
+            <span class="sub-tag">Dunning Workflows</span>
+            <span class="sub-tag">DSO Reduction</span>
+            <span class="sub-tag">Net Terms</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div id="outcomes">
+    <div class="reveal">
+      <div class="eyebrow">Measured Outcomes</div>
+      <h2 class="section-h2">What a unified stack<br><span class="green">actually delivers.</span></h2>
+    </div>
+    <div class="outcomes-grid">
+      <div class="outcome-cell reveal d1">
+        <div class="out-num">99<span class="g">%</span></div>
+        <div class="out-label">Inventory accuracy post-WMS deployment</div>
+        <div class="out-context">from typical 94–96% pre-implementation baseline</div>
+      </div>
+      <div class="outcome-cell reveal d2">
+        <div class="out-num">40<span class="g">%</span></div>
+        <div class="out-label">Reduction in order-entry labor cost</div>
+        <div class="out-context">via B2B portal self-serve adoption</div>
+      </div>
+      <div class="outcome-cell reveal d3">
+        <div class="out-num">18<span class="g"> days</span></div>
+        <div class="out-label">Average DSO reduction</div>
+        <div class="out-context">through automated invoicing and dunning workflows</div>
+      </div>
+      <div class="outcome-cell reveal d4">
+        <div class="out-num">1<span class="g"> source</span></div>
+        <div class="out-label">Of truth across all systems</div>
+        <div class="out-context">ERP → WMS → CRM → Portal → Payments in sync</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cta">
+  <div class="cta-glow"></div>
+  <div class="grid-bg" style="opacity:0.45;"></div>
+  <div class="cta-inner reveal">
+    <div class="eyebrow" style="justify-content:center;">Let's Build</div>
+    <h2 class="cta-h2">
+      Time to eliminate<br>
+      <span class="green">the data silos?</span>
+    </h2>
+    <p class="cta-p">
+      We'll audit your current stack, identify the integration gaps costing you margin, and build the architecture to fix them — starting with the highest-impact layer first.
+    </p>
+    <div class="cta-btns">
+      <a href="index.html#cta" class="btn btn-cta">Schedule a Discovery Call</a>
+      <a href="index.html#services" class="btn btn-cta-ghost">View All Services</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <img src="Brand_Assets/Logicstack.png" alt="LogicStack Advisory" class="footer-logo" />
+        <p class="footer-tagline">Architecting intelligent distribution systems.</p>
+      </div>
+      <div class="footer-nav">
+        <div class="footer-col">
+          <h4>Services</h4>
+          <ul>
+            <li><a href="ai-implementation.html">AI Implementation</a></li>
+            <li><a href="software-advisory.html">Software Advisory</a></li>
+            <li><a href="digital-marketing.html">Digital Marketing</a></li>
+            <li><a href="it-orchestration.html">IT Orchestration</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="index.html#why">About</a></li>
+            <li><a href="index.html#approach">Approach</a></li>
+            <li><a href="index.html#cta">Contact</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Security</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 LogicStack Advisory. All rights reserved.</span>
+      <div class="footer-socials">
+        <a href="#" class="soc" aria-label="LinkedIn">in</a>
+        <a href="#" class="soc" aria-label="X / Twitter">𝕏</a>
+        <a href="#" class="soc" aria-label="GitHub">◆</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => { nav.classList.toggle('solid', window.scrollY > 40); }, { passive: true });
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }); }, { threshold: 0.08 });
+  reveals.forEach(el => obs.observe(el));
+  setTimeout(() => { reveals.forEach(el => { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('in'); }); }, 60);
+</script>
+</body>
+</html>
